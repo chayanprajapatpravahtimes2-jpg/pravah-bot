@@ -1,0 +1,43 @@
+name: Pravah News Bot
+on:
+  schedule:
+    - cron: "30 3,7,12 * * *"   # IST 9:00, 13:00, 18:00
+  workflow_dispatch:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  draft:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    concurrency: draft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
+      - run: pip install -r requirements.txt && playwright install --with-deps chromium
+      - run: python bot.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  publish:
+    if: github.event_name == 'issues' && github.event.label.name == 'ok' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests feedparser
+      - run: python bot.py publish
+        env:
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
