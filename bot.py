@@ -142,6 +142,13 @@ JSON list do (koi layak na ho to []):
     sys.exit("Gemini se jawab nahi mila")
 
 
+def with_brand_tag(tags):
+    """Har post mein #PravahTimes zaroor, ek hi baar"""
+    words = tags if isinstance(tags, list) else str(tags).split()
+    rest = [w for w in words if w.lower() != "#pravahtimes"]
+    return " ".join(rest + ["#PravahTimes"])
+
+
 def problem(draft, item):
     """Post rokne ki wajah, ya None"""
     written = draft["headline"] + " " + draft["post"]
@@ -228,7 +235,7 @@ def main():
             try:
                 item = items[int(d["id"])]
                 why = problem(d, item)
-                text = (f"📌 {d['headline']}\n\n{d['post']}\n\n📰 Source: {item['source']}\n\n{d['hashtags']}")
+                text = (f"📌 {d['headline']}\n\n{d['post']}\n\n{with_brand_tag(d['hashtags'])}")
             except (KeyError, IndexError, ValueError, TypeError) as e:
                 print("Galat jawab:", e)
                 continue
