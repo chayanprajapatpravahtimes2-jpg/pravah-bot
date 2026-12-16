@@ -9,7 +9,8 @@ import requests
 # ====== SETTINGS ======
 DAILY_TOTAL = 12                 # din mein kul post
 DAILY_BUSINESS = 7               # unmein business
-MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]   # pehla fail ho to doosra
+MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash",
+          "gemini-3.1-flash-lite"]          # ek busy ho to agla
 BANNED = ["आरोप", "सबूत", "प्रमाण", "गारंटी", "गारंटीड", "हत्या", "कत्ल", "हिंसा", "बलात्कार",
           "दुष्कर्म", "दंगा", "आतंक", "हमला", "गोलीबारी", "मौत", "आत्महत्या", "मल्टीबैगर",
           "टारगेट प्राइस", "पक्का मुनाफा"]
@@ -131,14 +132,18 @@ JSON list do (koi layak na ho to []):
 
 {news}"""
     client = genai.Client()
-    for model in MODELS:
-        try:
-            res = client.models.generate_content(
-                model=model, contents=prompt,
-                config=types.GenerateContentConfig(response_mime_type="application/json"))
-            return json.loads(res.text)
-        except Exception as e:
-            print(model, "fail:", e)
+    for attempt in range(2):
+        if attempt:
+            print("Sab model busy, 3 minute baad dobara")
+            time.sleep(180)
+        for model in MODELS:
+            try:
+                res = client.models.generate_content(
+                    model=model, contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json"))
+                return json.loads(res.text)
+            except Exception as e:
+                print(model, "fail:", e)
     sys.exit("Gemini se jawab nahi mila")
 
 
