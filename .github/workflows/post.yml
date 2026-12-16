@@ -1,22 +1,29 @@
 name: Pravah News Bot
 on:
   schedule:
-    - cron: "30 3,7,12 * * *"   # IST 9:00, 13:00, 18:00
+    # IST 6:00, 9:00, 12:00, 15:00, 18:00, 21:00
+    - cron: "30 0,3,6,9,12,15 * * *"
+    # IST 7:30, 10:30, 13:30, 16:30, 19:30, 22:30
+    - cron: "0 2,5,8,11,14,17 * * *"
   workflow_dispatch:
-  issues:
-    types: [labeled]
+    inputs:
+      test:
+        description: "Sirf test (LinkedIn par post nahi)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
-  issues: write
+
+concurrency: news-bot
 
 jobs:
-  draft:
-    if: github.event_name != 'issues'
+  post:
     runs-on: ubuntu-latest
-    concurrency: draft
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -25,19 +32,13 @@ jobs:
       - run: python bot.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-
-  publish:
-    if: github.event_name == 'issues' && github.event.label.name == 'ok' && github.actor == github.repository_owner
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install requests feedparser
-      - run: python bot.py publish
-        env:
           LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
-          GITHUB_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: preview
+          path: |
+            card.png
+            post.txt
+          if-no-files-found: ignore
