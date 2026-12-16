@@ -1,0 +1,9 @@
+# Har line: category | naam | link        (B = business, O = tech/jobs/yojana)
+B | Business Standard | https://hindi.business-standard.com/markets/feed/
+B | Live Hindustan | https://www.livehindustan.com/business
+B | CNBC TV18 Hindi | https://hindi.cnbctv18.com/
+B | BT Bazaar | https://bazaar.businesstoday.in/
+B | RBI | https://www.rbi.org.in/pressreleases_rss.xml
+# O wali do category (tech aur jobs). Kaam na karein to link badal dein
+O | Live Hindustan Gadgets | https://www.livehindustan.com/gadgets
+O | Live Hindustan Career | https://www.livehindustan.com/career
