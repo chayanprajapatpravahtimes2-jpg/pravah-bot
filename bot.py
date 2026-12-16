@@ -1,4 +1,4 @@
-import calendar, html, json, os, re, subprocess, sys, time
+import base64, calendar, html, json, os, re, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -160,20 +160,43 @@ def problem(draft, item):
     return f"text mein na milne wale ank: {extra}" if extra else None
 
 
+def load_logo(url):
+    """logo.jpg repo mein ho to wahi, warna website se; na mile to khali (naam dikhega)"""
+    try:
+        local = Path("logo.jpg")
+        data = local.read_bytes() if local.exists() else get(url).content
+        kind = "png" if data[:4] == b"\x89PNG" else "jpeg" if data[:2] == b"\xff\xd8" else None
+        if kind:
+            return f"data:image/{kind};base64,{base64.b64encode(data).decode()}"
+        print("Logo file image nahi hai")
+    except Exception as e:
+        print("Logo nahi khula:", e)
+    return ""
+
+
 def make_card(headline, footer, path):
     from playwright.sync_api import sync_playwright
     page_html = (Path("card.html").read_text(encoding="utf-8")
                  .replace("{{HEADLINE}}", html.escape(headline))
                  .replace("{{FOOTER}}", html.escape(footer)))
+    m = re.search(r'(<img class="logo" src=")([^"]*)(")', page_html)
+    if m:
+        page_html = page_html[:m.start(2)] + load_logo(m.group(2)) + page_html[m.end(2):]
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 1200, "height": 675})
-        pg.set_content(page_html)
-        pg.evaluate("""async () => { await document.fonts.ready;
+        # "load" ka intezaar nahi: koi bahari file atke to bhi card bane
+        pg.set_content(page_html, wait_until="domcontentloaded")
+        pg.evaluate("""async () => {
+          const wait=ms=>new Promise(r=>setTimeout(r,ms));
+          const links=[...document.querySelectorAll('link[rel=stylesheet]')];
+          await Promise.race([Promise.all(links.map(l=>l.sheet?1:new Promise(r=>{l.onload=r;l.onerror=r;}))), wait(8000)]);
+          await Promise.race([Promise.all([document.fonts.load('800 40px Mukta','क'),
+              document.fonts.load('40px Anton','B')]).catch(()=>{}), wait(8000)]);
           const c=document.querySelector('.content'); c.style.justifyContent='flex-start';
           const t=c.firstElementChild; let s=72; t.style.margin='auto 0'; t.style.fontSize=s+'px';
           while(c.scrollHeight>c.clientHeight && s>28){ s-=2; t.style.fontSize=s+'px'; } }""")
-        pg.screenshot(path=str(path))
+        pg.screenshot(path=str(path), timeout=60000)
         b.close()
 
 
