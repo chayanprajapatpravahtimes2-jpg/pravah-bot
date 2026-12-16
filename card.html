@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breaking News Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Devanagari:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #fff; }
+  .card { width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; container-type: inline-size;
+    display: flex; flex-direction: column; background: #fff; overflow: hidden; }
+  .header { height: 24%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: repeating-linear-gradient(115deg, #d60b18 0 3cqw, #c40914 3cqw 6cqw);
+    border-bottom: 1cqw solid #ffd400; }
+  .header h1 { font: 400 8cqw/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: .03em;
+    text-shadow: .4cqw .4cqw 0 #6e0209; }
+  .content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: 2cqw 5cqw; text-align: center;
+    font: 700 4.5cqw/1.4 "Noto Sans Devanagari", Arial, sans-serif; color: #111827; overflow: hidden; }
+  .foot { flex-shrink: 0; padding: 1.5cqw; text-align: center; color: #4b5563;
+    border-top: .2cqw solid #e5e7eb; font: 700 2cqw "Noto Sans Devanagari", Arial, sans-serif; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header"><h1>BREAKING NEWS</h1></div>
+    <div class="content"><div>{{HEADLINE}}</div></div>
+    <div class="foot">{{FOOTER}}</div>
+  </div>
+</body>
+</html>
