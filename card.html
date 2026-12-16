@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Breaking News Card</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Devanagari:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Mukta:wght@600;800&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #fff; }
@@ -17,16 +17,19 @@
     text-shadow: .4cqw .4cqw 0 #6e0209; }
   .content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center;
     padding: 2cqw 5cqw; text-align: center;
-    font: 700 4.5cqw/1.4 "Noto Sans Devanagari", Arial, sans-serif; color: #111827; overflow: hidden; }
-  .foot { flex-shrink: 0; padding: 1.5cqw; text-align: center; color: #4b5563;
-    border-top: .2cqw solid #e5e7eb; font: 700 2cqw "Noto Sans Devanagari", Arial, sans-serif; }
+    font: 800 4.5cqw/1.35 Mukta, "Noto Sans Devanagari", Arial, sans-serif; color: #111827; overflow: hidden; }
+  .foot { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
+    padding: .8cqw 2cqw; border-top: .2cqw solid #e5e7eb; }
+  .brand { font: 800 2.2cqw Mukta, sans-serif; color: #c40914; letter-spacing: .1em; }
+  .logo { height: 7cqw; max-width: 40cqw; object-fit: contain; }
+  .src { font: 600 1.6cqw Mukta, "Noto Sans Devanagari", sans-serif; color: #6b7280; }
 </style>
 </head>
 <body>
   <div class="card">
     <div class="header"><h1>BREAKING NEWS</h1></div>
     <div class="content"><div>{{HEADLINE}}</div></div>
-    <div class="foot">{{FOOTER}}</div>
+    <div class="foot"><img class="logo" src="https://pravahtimes.com/wp-content/uploads/2026/07/cropped-WhatsApp-Image-2026-07-02-at-4.54.55-PM.jpeg" alt="PRAVAH TIMES" onerror="this.outerHTML='<span class=brand>PRAVAH TIMES</span>'"><span class="src">{{FOOTER}}</span></div>
   </div>
 </body>
 </html>
