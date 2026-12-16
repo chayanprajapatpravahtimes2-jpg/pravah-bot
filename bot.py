@@ -13,7 +13,7 @@ MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]   # pehla fail ho to doos
 BANNED = ["आरोप", "सबूत", "प्रमाण", "गारंटी", "गारंटीड", "हत्या", "कत्ल", "हिंसा", "बलात्कार",
           "दुष्कर्म", "दंगा", "आतंक", "हमला", "गोलीबारी", "मौत", "आत्महत्या", "मल्टीबैगर",
           "टारगेट प्राइस", "पक्का मुनाफा"]
-# Category ka kram (B = business, baaki O = tech/jobs/yojana)
+# Category ka kram (B = business, O = trending India)
 PATTERN = "BOBOBOBOBOBB"
 # ======================
 
@@ -114,13 +114,13 @@ def ask_gemini(items, want, recent):
     from google import genai
     from google.genai import types
     kind = ("business, economy, market, company, bank" if want == "B"
-            else "technology, AI, jobs, career, sarkari yojana, policy")
+            else "India ki trending aur achhi khabrein: uplabdhi, science, tech, khel, jobs, sarkari yojana, vikas")
     news = "\n\n".join(f"[{i}] {x['title']}\n{x['text']}" for i, x in enumerate(items))
     prompt = f"""Tum anubhavi Hindi news editor ho. Aaj {datetime.now(IST):%d-%m-%Y} hai.
 Neeche ki khabron mein se LinkedIn ke liye sabse kaam ki 3 tak chuno (sabse achhi pehle). Vishay: {kind}.
 Niyam:
 - Sirf us khabar ke text ke facts. Ank (number) waise hi likho jaise text mein hain, badlo ya jodo mat.
-- Text copy mat karo. Saral, saaf, bolchaal wali Hindi. Emoji nahi, ghise shabd nahi.
+- Text copy mat karo. Saral, saaf, bolchaal wali Hindi. Post mein 2-4 sahaj emoji (headline mein nahi). Ghise shabd nahi.
 - Ye shabd bilkul mat likho: {", ".join(BANNED)}.
 - Aarop, vivaad, crime, hinsa, rajneetik jhagda, afwaah, share khareedne/bechne ki salah wali khabar mat chuno.
 - Koi daava ya vaada apni taraf se nahi. Purani khabar mat chuno.
@@ -228,15 +228,14 @@ def main():
             try:
                 item = items[int(d["id"])]
                 why = problem(d, item)
-                text = (f"{d['headline']}\n\n{d['post']}\n\nSource: {item['source']}\n"
-                        f"{item['link']}\n\n{d['hashtags']}")
+                text = (f"📌 {d['headline']}\n\n{d['post']}\n\n📰 Source: {item['source']}\n\n{d['hashtags']}")
             except (KeyError, IndexError, ValueError, TypeError) as e:
                 print("Galat jawab:", e)
                 continue
             if why:
                 print("Roka:", d["headline"], "-", why)
                 continue
-            make_card(d["headline"], f"PRAVAH TIMES  |  Source: {item['source']}  |  {now:%d-%m-%Y}", "card.png")
+            make_card(d["headline"], f"Source: {item['source']}  •  {now:%d-%m-%Y}", "card.png")
             Path("post.txt").write_text(text, encoding="utf-8")
             if test:
                 print("TEST: LinkedIn par nahi bheja\n\n" + text)
